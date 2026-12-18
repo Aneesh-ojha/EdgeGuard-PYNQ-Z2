@@ -1,7 +1,7 @@
 // ==============================================================================
 // Project:      EdgeGuard AI Accelerator
 // Module:       systolic_array_4x4.v
-// Description:  4×4 2D Systolic Array Compute Core for INT8 GEMM.
+// Description:  4x4 2D Systolic Array Compute Core for INT8 GEMM.
 //               Features:
 //               - Diagonal input skewing registers for wavefront timing
 //               - Independent clr_all pulse to zero all 16 accumulators
@@ -9,14 +9,14 @@
 //               - Row-multiplexed INT32 output readout
 // Target FPGA:  Xilinx Zynq-7020 (XC7Z020-1CLG400C) / PYNQ-Z2
 // Standard:     Synthesizable Verilog-2001
-// Revision:     1.1 — Fixed .en logic (Bug 2): clr_all no longer gates PE en.
+// Revision:     1.1 - Fixed .en logic (Bug 2): clr_all no longer gates PE en.
 //               Clear is handled exclusively via clr_acc path in systolic_pe.
 // ==============================================================================
 
 `timescale 1ns / 1ps
 
 module systolic_array_4x4 #(
-    parameter ARRAY_SIZE = 4,    // NxN array size (4×4 = 16 PEs)
+    parameter ARRAY_SIZE = 4,    // NxN array size (4x4 = 16 PEs)
     parameter ACT_WIDTH  = 8,
     parameter WGT_WIDTH  = 8,
     parameter ACC_WIDTH  = 32
@@ -29,7 +29,7 @@ module systolic_array_4x4 #(
     input  wire                               clr_all,    // Synchronous clear all accumulators (independent of en)
     input  wire [1:0]                         drain_row,  // Output row selector (0..3)
 
-    // External Data Inputs (unskewed — FSM drives all rows/cols simultaneously)
+    // External Data Inputs (unskewed - FSM drives all rows/cols simultaneously)
     input  wire signed [ACT_WIDTH-1:0]        act_in_0,
     input  wire signed [ACT_WIDTH-1:0]        act_in_1,
     input  wire signed [ACT_WIDTH-1:0]        act_in_2,
@@ -51,7 +51,7 @@ module systolic_array_4x4 #(
     // 1. Input Skewing Registers
     //    Row i receives its activation i cycles late.
     //    Col j receives its weight j cycles late.
-    //    This ensures PE(i,j) multiplies A[i][k] × B[k][j] on the same cycle.
+    //    This ensures PE(i,j) multiplies A[i][k] x B[k][j] on the same cycle.
     // -------------------------------------------------------------------------
     wire signed [ACT_WIDTH-1:0] act_skewed [0:3];
     reg  signed [ACT_WIDTH-1:0] act_d1, act_d2_0, act_d2_1, act_d3_0, act_d3_1, act_d3_2;
@@ -106,7 +106,7 @@ module systolic_array_4x4 #(
     end
 
     // -------------------------------------------------------------------------
-    // 2. 4×4 Grid Interconnect Wires
+    // 2. 4x4 Grid Interconnect Wires
     // -------------------------------------------------------------------------
     wire signed [ACT_WIDTH-1:0] h_wire [0:3][0:4]; // h_wire[row][0] = skewed input
     wire signed [WGT_WIDTH-1:0] v_wire [0:4][0:3]; // v_wire[0][col] = skewed input
@@ -122,7 +122,7 @@ module systolic_array_4x4 #(
 
     // -------------------------------------------------------------------------
     // 3. PE Matrix Instantiation
-    //    FIX (v1.1): .en(en) only — clr_acc handled separately via clr_all.
+    //    FIX (v1.1): .en(en) only - clr_acc handled separately via clr_all.
     //    This ensures clear happens cleanly without stale product corruption.
     // -------------------------------------------------------------------------
     genvar r, c;
@@ -134,14 +134,14 @@ module systolic_array_4x4 #(
                     .WGT_WIDTH(WGT_WIDTH),
                     .ACC_WIDTH(ACC_WIDTH)
                 ) u_pe (
-                    .clk     (clk),
-                    .rst_n   (rst_n),
-                    .en      (en),         // FIX: en and clr_acc are now independent
-                    .clr_acc (clr_all),    // FIX: clear fires even when en=0
-                    .in_a    (h_wire[r][c]),
-                    .in_b    (v_wire[r][c]),
-                    .out_a   (h_wire[r][c+1]),
-                    .out_b   (v_wire[r+1][c]),
+                    .clk      (clk),
+                    .rst_n    (rst_n),
+                    .en       (en),         // FIX: en and clr_acc are now independent
+                    .clr_acc  (clr_all),    // FIX: clear fires even when en=0
+                    .in_a     (h_wire[r][c]),
+                    .in_b     (v_wire[r][c]),
+                    .out_a    (h_wire[r][c+1]),
+                    .out_b    (v_wire[r+1][c]),
                     .accum_out(pe_accum[r][c])
                 );
             end
