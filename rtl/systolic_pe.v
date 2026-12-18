@@ -1,4 +1,3 @@
-
 `timescale 1ns / 1ps
 module systolic_pe #(
     parameter ACT_WIDTH   = 8,
@@ -23,16 +22,15 @@ module systolic_pe #(
             out_a     <= {ACT_WIDTH{1'b0}};
             out_b     <= {WGT_WIDTH{1'b0}};
             accum_out <= {ACC_WIDTH{1'b0}};
-        end else begin
-            if (en) begin
-                out_a <= in_a;
-                out_b <= in_b;
-                if (clr_acc) begin
-                    accum_out <= {{ (ACC_WIDTH-(ACT_WIDTH+WGT_WIDTH)){mult_product[ACT_WIDTH+WGT_WIDTH-1]} }, mult_product};
-                end else begin
-                    accum_out <= accum_out + {{ (ACC_WIDTH-(ACT_WIDTH+WGT_WIDTH)){mult_product[ACT_WIDTH+WGT_WIDTH-1]} }, mult_product};
-                end
-            end
+        end else if (clr_acc) begin
+            // Clear works independently of en (matches systolic_array_4x4.v v1.1)
+            out_a     <= {ACT_WIDTH{1'b0}};
+            out_b     <= {WGT_WIDTH{1'b0}};
+            accum_out <= {ACC_WIDTH{1'b0}};
+        end else if (en) begin
+            out_a     <= in_a;
+            out_b     <= in_b;
+            accum_out <= accum_out + {{ (ACC_WIDTH-(ACT_WIDTH+WGT_WIDTH)){mult_product[ACT_WIDTH+WGT_WIDTH-1]} }, mult_product};
         end
     end
 endmodule
