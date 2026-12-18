@@ -69,7 +69,7 @@ module tb_systolic_array;
         $display("------------------------------------------------------------");
         $display("[TEST] Starting 4x4 Systolic Array Matrix Multiply Test...");
         $display("------------------------------------------------------------");
-        
+
         clk = 0;
         rst_n = 0;
         en = 0;
@@ -104,16 +104,16 @@ module tb_systolic_array;
         #10;
 
         // Step 1: Pre-clear all accumulators
-        @(posedge clk);
+        @(negedge clk);
         clr_all = 1;
-        @(posedge clk);
+        @(negedge clk);
         clr_all = 0;
 
         // Step 2: Stream inputs into array across K=4 time steps
-        // At step k, Row i receives A[i][k], Col j receives B[k][j]
+        // Driven on negedge clk so inputs are stable before posedge clk
         en = 1;
         for (step = 0; step < 4; step = step + 1) begin
-            @(posedge clk);
+            @(negedge clk);
             act_in_0 = A[0][step];
             act_in_1 = A[1][step];
             act_in_2 = A[2][step];
@@ -127,12 +127,12 @@ module tb_systolic_array;
 
         // Step 3: Flush systolic wavefront pipeline (delay 8 cycles with 0 inputs)
         for (step = 0; step < 8; step = step + 1) begin
-            @(posedge clk);
+            @(negedge clk);
             act_in_0 = 0; act_in_1 = 0; act_in_2 = 0; act_in_3 = 0;
             wgt_in_0 = 0; wgt_in_1 = 0; wgt_in_2 = 0; wgt_in_3 = 0;
         end
 
-        @(posedge clk);
+        @(negedge clk);
         en = 0;
         #1;
 
@@ -143,7 +143,7 @@ module tb_systolic_array;
             $display("[CHECK] Row %0d -> HW: [%5d, %5d, %5d, %5d] | GOLD: [%5d, %5d, %5d, %5d]",
                 i, acc_row_out_0, acc_row_out_1, acc_row_out_2, acc_row_out_3,
                 Gold_C[i][0], Gold_C[i][1], Gold_C[i][2], Gold_C[i][3]);
-            
+
             if (acc_row_out_0 !== Gold_C[i][0] ||
                 acc_row_out_1 !== Gold_C[i][1] ||
                 acc_row_out_2 !== Gold_C[i][2] ||
